@@ -22,8 +22,14 @@ body {
 }
 
 button,
-select {
+select,
+input,
+textarea {
   font: inherit;
+}
+
+button {
+  color: inherit;
 }
 
 a {

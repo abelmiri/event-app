@@ -1,15 +1,17 @@
 import { Link, NavLink } from "react-router-dom"
+import { useAuth } from "../hooks/useAuth"
 import { useTheme } from "../hooks/useTheme"
 import { useAppStore } from "../store/useAppStore"
 
 const navItems = [
   { label: "خانه", to: "/" },
-  { label: "رویدادها", to: "/events" },
+  { label: "فعالیت‌ها", to: "/activities" },
   { label: "درباره ما", to: "/about" },
 ]
 
 export function Header() {
   const { theme, toggleTheme } = useTheme()
+  const { user, signOut } = useAuth()
   const isMenuOpen = useAppStore((state) => state.isMenuOpen)
   const toggleMenu = useAppStore((state) => state.toggleMenu)
   const closeMenu = useAppStore((state) => state.closeMenu)
@@ -63,9 +65,26 @@ export function Header() {
             <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
           </button>
 
-          <Link className="button button--small header__action" to="/events">
-            پیدا کردن رویداد
-          </Link>
+          {user ? (
+            <>
+              <Link
+                className="account-link"
+                to={user.role === "user" ? "/app/waitlists" : "/admin"}
+              >
+                {user.role === "user" ? "حساب من" : "پنل عملیات"}
+              </Link>
+              <button className="logout-button" type="button" onClick={signOut}>
+                خروج
+              </button>
+            </>
+          ) : (
+            <Link
+              className="button button--small header__action"
+              to="/auth/phone"
+            >
+              ورود و شروع
+            </Link>
+          )}
         </div>
       </div>
     </header>

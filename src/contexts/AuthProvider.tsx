@@ -1,63 +1,68 @@
-import { useCallback, useMemo, useState, type PropsWithChildren } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type PropsWithChildren,
+} from "react"
 import { AuthContext } from "./AuthContext"
-import type { AuthUser } from "../types/auth"
-
-const AUTH_USER_STORAGE_KEY = "event-app-user"
-
-function isAuthUser(value: unknown): value is AuthUser {
-  if (!value || typeof value !== "object") {
-    return false
-  }
-
-  const user = value as Record<string, unknown>
-
-  return (
-    typeof user.id === "string" &&
-    typeof user.name === "string" &&
-    typeof user.email === "string"
-  )
-}
-
-function getStoredUser(): AuthUser | null {
-  const storedUser = localStorage.getItem(AUTH_USER_STORAGE_KEY)
-
-  if (!storedUser) {
-    return null
-  }
-
-  try {
-    const user: unknown = JSON.parse(storedUser)
-    return isAuthUser(user) ? user : null
-  } catch {
-    localStorage.removeItem(AUTH_USER_STORAGE_KEY)
-    return null
-  }
-}
+import { authService } from "../services/mockApi"
+import type { UserProfile } from "../types/domain"
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const [user, setUser] = useState<AuthUser | null>(getStoredUser)
+  const [user, setUser] = useState<UserProfile | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [pendingPhone, setPendingPhone] = useState<string | null>(null)
 
-  const signIn = useCallback((authenticatedUser: AuthUser) => {
-    setUser(authenticatedUser)
-    localStorage.setItem(
-      AUTH_USER_STORAGE_KEY,
-      JSON.stringify(authenticatedUser)
-    )
+  useEffect(() => {
+    authService.restoreSession().then((session) => {
+      setUser(session)
+      setIsLoading(false)
+    })
   }, [])
 
-  const signOut = useCallback(() => {
+  const requestOtp = useCallback(async (phone: string) => {
+    const result = await authService.requestOtp(phone)
+    setPendingPhone(phone)
+    return { devCode: result.devCode }
+  }, [])
+
+  const verifyOtp = useCallback(
+    async (code: string) => {
+      if (!pendingPhone) throw new Error("ابتدا شماره موبایل را وارد کن.")
+      const authenticatedUser = await authService.verifyOtp(pendingPhone, code)
+      setUser(authenticatedUser)
+      setPendingPhone(null)
+      return authenticatedUser
+    },
+    [pendingPhone]
+  )
+
+  const signInDemo = useCallback(async (role: "admin" | "operator") => {
+    const phone = role === "admin" ? "09120000000" : "09121111111"
+    const authenticatedUser = await authService.verifyOtp(phone, "12345")
+    setUser(authenticatedUser)
+    setPendingPhone(null)
+    return authenticatedUser
+  }, [])
+
+  const signOut = useCallback(async () => {
+    await authService.signOut()
     setUser(null)
-    localStorage.removeItem(AUTH_USER_STORAGE_KEY)
   }, [])
 
   const value = useMemo(
     () => ({
       user,
       isAuthenticated: user !== null,
-      signIn,
+      isLoading,
+      pendingPhone,
+      requestOtp,
+      verifyOtp,
+      signInDemo,
       signOut,
     }),
-    [signIn, signOut, user]
+    [isLoading, pendingPhone, requestOtp, signInDemo, signOut, user, verifyOtp]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

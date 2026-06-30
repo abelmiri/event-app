@@ -6,7 +6,8 @@ Use these rules for every task in this repository.
 
 - This is a Persian, RTL event-discovery application inspired by the product
   structure of Hamneshin, not a pixel-for-pixel copy.
-- The stack is React 19, TypeScript, Vite 6, React Router, Zustand, and SCSS.
+- The stack is React 19, TypeScript, Vite 6, React Router, Zustand, TanStack
+  Query, React Hook Form, Zod, SCSS, and the Neshan OpenLayers SDK.
 - Use Bun for dependency management and project scripts.
 - Keep the experience warm, approachable, mobile-first, and accessible.
 
@@ -18,7 +19,9 @@ Use these rules for every task in this repository.
 3. Make the smallest cohesive change that fully solves the task.
 4. Do not rewrite unrelated code or modify generated files.
 5. After implementation, run the narrowest useful check. For changes spanning
-   multiple layers, run `bun run build` and `bun run format:check`.
+   multiple layers, run `bun run test:run`, `bun run build`, and
+   `bun run format:check`. Run `bun run test:e2e` when changing authentication,
+   routing, waitlists, coordination, offers, or payments.
 6. Report changed files, verification performed, and any remaining limitation.
 
 ## Source structure
@@ -104,3 +107,6 @@ the code clearer.
   resulting `package.json` and `bun.lock` changes together.
 - Do not edit or commit `node_modules`, `dist`, `*.tsbuildinfo`, or generated
   Vite config output.
+- Keep build tooling compatible with the repository's Node 18 runtime. Do not
+  remove the pinned esbuild, Vitest, Playwright, PWA, or Workbox versions without
+  verifying both `bun run build` and all tests on that runtime.
