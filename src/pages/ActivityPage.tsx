@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link, Navigate, useParams } from "react-router-dom"
+import { getActivityVisual } from "../config/activityVisuals"
 import { activityService } from "../services/mockApi"
 
 export function ActivityPage() {
@@ -12,12 +13,32 @@ export function ActivityPage() {
   if (isLoading) return <div className="page-loading">در حال بارگذاری...</div>
   if (!activity) return <Navigate to="/activities" replace />
 
+  const visual = getActivityVisual(activity.id)
+
   return (
     <section className="section">
       <div className="container detail-layout">
-        <div className="detail-visual" style={{ background: activity.accent }}>
-          <span>{activity.title}</span>
-        </div>
+        <figure
+          className="detail-visual"
+          style={{ background: activity.accent }}
+        >
+          {visual ? (
+            <img
+              src={visual.imageSrc}
+              alt={visual.imageAlt}
+              style={{ objectPosition: visual.objectPosition }}
+            />
+          ) : null}
+          <span className="detail-visual__shade" aria-hidden="true" />
+          <figcaption>
+            <strong>{activity.title}</strong>
+            {visual ? (
+              <a href={visual.sourceUrl} target="_blank" rel="noreferrer">
+                عکس: {visual.photographer} / Pexels
+              </a>
+            ) : null}
+          </figcaption>
+        </figure>
         <div className="detail-content">
           <p className="eyebrow">یک جمع نزدیک تو</p>
           <h1>{activity.title}</h1>

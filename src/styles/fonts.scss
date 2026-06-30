@@ -1,0 +1,39 @@
+@font-face {
+  font-family: "Dana";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src:
+    url("./assets/fonts/Dana-fanum-light.woff2") format("woff2"),
+    url("./assets/fonts/Dana-fanum-light.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Dana";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src:
+    url("./assets/fonts/Dana-fanum-regular.woff2") format("woff2"),
+    url("./assets/fonts/Dana-fanum-regular.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Dana";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src:
+    url("./assets/fonts/Dana-fanum-medium.woff2") format("woff2"),
+    url("./assets/fonts/Dana-fanum-medium.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Dana";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src:
+    url("./assets/fonts/Dana-fanum-bold.woff2") format("woff2"),
+    url("./assets/fonts/Dana-fanum-bold.woff") format("woff");
+}

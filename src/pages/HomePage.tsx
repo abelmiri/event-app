@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router-dom"
 import { ActivityCard } from "../components/ActivityCard"
+import { getActivityVisual } from "../config/activityVisuals"
 import { useHomePageMotion } from "../hooks/useHomePageMotion"
 import { activityService, zoneService } from "../services/mockApi"
 
@@ -58,6 +59,7 @@ export function HomePage() {
   const pageRef = useHomePageMotion(
     categoriesReady && activitiesReady && zonesReady
   )
+  const heroVisual = getActivityVisual("catan")
 
   return (
     <div ref={pageRef}>
@@ -99,9 +101,20 @@ export function HomePage() {
               <span />
             </div>
             <div className="hero__visual-core">
-              <small>از یک علاقه</small>
-              <strong>بازی گروهی</strong>
-              <span>تا یک تجربه واقعی</span>
+              {heroVisual ? (
+                <img
+                  src={heroVisual.imageSrc}
+                  alt=""
+                  fetchPriority="high"
+                  style={{ objectPosition: heroVisual.objectPosition }}
+                />
+              ) : null}
+              <span className="hero__visual-shade" />
+              <div>
+                <small>از یک علاقه</small>
+                <strong>بازی گروهی</strong>
+                <span>تا یک تجربه واقعی</span>
+              </div>
             </div>
             <div className="hero__signal hero__signal--activity">
               <span>🎲</span>
