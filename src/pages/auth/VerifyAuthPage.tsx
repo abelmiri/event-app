@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form"
 import { Navigate, useNavigate } from "react-router-dom"
 import { z } from "zod"
 import { useAuth } from "../../hooks/useAuth"
+import { usePageMotion } from "../../hooks/usePageMotion"
 
 const schema = z.object({
   code: z.string().length(5, "کد پنج‌رقمی را وارد کن."),
@@ -21,6 +22,7 @@ export function VerifyAuthPage() {
     resolver: zodResolver(schema),
     defaultValues: { code: "12345" },
   })
+  const scope = usePageMotion()
 
   if (user)
     return (
@@ -42,7 +44,7 @@ export function VerifyAuthPage() {
 
   return (
     <section className="auth-page">
-      <div className="auth-card">
+      <div className="auth-card" ref={scope}>
         <p className="eyebrow">یک قدم مانده</p>
         <h1>کد تأیید را وارد کن</h1>
         <p dir="ltr">{pendingPhone}</p>

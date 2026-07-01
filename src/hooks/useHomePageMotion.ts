@@ -52,29 +52,120 @@ export function useHomePageMotion(isReady: boolean) {
               0.12
             )
             .from(
-              ".hero__signal",
+              ".hero__card",
+              {
+                autoAlpha: 0,
+                y: 26,
+                duration: 0.7,
+                stagger: 0.08,
+              },
+              0.3
+            )
+            .from(
+              ".hero__pill",
               {
                 autoAlpha: 0,
                 scale: 0.7,
                 duration: 0.55,
                 stagger: 0.1,
               },
-              0.55
+              0.6
+            )
+            .from(
+              ".hero__scroll-cue",
+              { autoAlpha: 0, y: -8, duration: 0.5 },
+              0.9
             )
 
-          gsap.to(".hero__orbit", {
-            rotation: 360,
-            duration: 34,
-            ease: "none",
-            repeat: -1,
-          })
-          gsap.to(".hero__visual-core", {
-            y: -8,
-            duration: 2.4,
-            ease: "sine.inOut",
-            repeat: -1,
-            yoyo: true,
-          })
+          let cleanupTilt: (() => void) | undefined
+
+          if (desktop) {
+            gsap.to(".hero__card--main", {
+              y: -8,
+              duration: 2.4,
+              ease: "sine.inOut",
+              repeat: -1,
+              yoyo: true,
+            })
+            gsap.to(".hero__pill", {
+              y: -6,
+              duration: 2.2,
+              ease: "sine.inOut",
+              repeat: -1,
+              yoyo: true,
+              stagger: { each: 0.4, from: "random" },
+            })
+            gsap.to(".hero__scroll-cue", {
+              y: 6,
+              duration: 1.1,
+              ease: "sine.inOut",
+              repeat: -1,
+              yoyo: true,
+            })
+            gsap.to(".hero__blob--a", {
+              x: -60,
+              y: 40,
+              duration: 16,
+              ease: "sine.inOut",
+              repeat: -1,
+              yoyo: true,
+            })
+            gsap.to(".hero__blob--b", {
+              x: 50,
+              y: -30,
+              duration: 19,
+              ease: "sine.inOut",
+              repeat: -1,
+              yoyo: true,
+            })
+
+            const stack = document.querySelector<HTMLElement>(".hero__stack")
+            const heroSection = document.querySelector<HTMLElement>(".hero")
+            if (stack && heroSection) {
+              const rotateX = gsap.quickTo(stack, "rotationX", {
+                duration: 0.6,
+                ease: "power3.out",
+              })
+              const rotateY = gsap.quickTo(stack, "rotationY", {
+                duration: 0.6,
+                ease: "power3.out",
+              })
+
+              const handlePointerMove = (event: PointerEvent) => {
+                const bounds = heroSection.getBoundingClientRect()
+                const relativeX = (event.clientX - bounds.left) / bounds.width
+                const relativeY = (event.clientY - bounds.top) / bounds.height
+                rotateY((relativeX - 0.5) * 16)
+                rotateX((0.5 - relativeY) * 16)
+              }
+              const resetTilt = () => {
+                rotateX(0)
+                rotateY(0)
+              }
+
+              heroSection.addEventListener("pointermove", handlePointerMove)
+              heroSection.addEventListener("pointerleave", resetTilt)
+
+              cleanupTilt = () => {
+                heroSection.removeEventListener(
+                  "pointermove",
+                  handlePointerMove
+                )
+                heroSection.removeEventListener("pointerleave", resetTilt)
+              }
+            }
+
+            gsap.to(".hero__visual", {
+              yPercent: 12,
+              ease: "none",
+              scrollTrigger: {
+                trigger: ".hero",
+                start: "top top",
+                end: "bottom top",
+                scrub: 0.8,
+              },
+            })
+          }
 
           gsap.utils
             .toArray<HTMLElement>("[data-reveal-section]")
@@ -127,18 +218,7 @@ export function useHomePageMotion(isReady: boolean) {
             }
           )
 
-          if (desktop) {
-            gsap.to(".hero__visual", {
-              yPercent: 12,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".hero",
-                start: "top top",
-                end: "bottom top",
-                scrub: 0.8,
-              },
-            })
-          }
+          return cleanupTilt
         }
       )
 

@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom"
 import { useAuth } from "../hooks/useAuth"
+import { usePageMotion } from "../hooks/usePageMotion"
 
 const items = [
   { to: "/admin", label: "نمای کلی", end: true },
@@ -11,6 +12,7 @@ const items = [
 
 export function AdminLayout() {
   const { user } = useAuth()
+  const scope = usePageMotion()
   return (
     <section className="dashboard dashboard--admin container">
       <aside className="dashboard__sidebar">
@@ -29,7 +31,7 @@ export function AdminLayout() {
           ))}
         </nav>
       </aside>
-      <div className="dashboard__content">
+      <div className="dashboard__content" ref={scope}>
         <Outlet />
       </div>
     </section>

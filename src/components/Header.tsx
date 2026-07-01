@@ -16,6 +16,14 @@ export function Header() {
   const toggleMenu = useAppStore((state) => state.toggleMenu)
   const closeMenu = useAppStore((state) => state.closeMenu)
 
+  const themeToggleLabel =
+    theme === "light" ? "فعال کردن حالت تیره" : "فعال کردن حالت روشن"
+
+  const signOutAndClose = () => {
+    signOut()
+    closeMenu()
+  }
+
   return (
     <header className="header">
       <div className="container header__inner">
@@ -48,18 +56,55 @@ export function Header() {
               {item.label}
             </NavLink>
           ))}
+
+          <span className="nav__divider" aria-hidden="true" />
+
+          <button
+            className="theme-toggle nav__theme-toggle"
+            type="button"
+            aria-label={themeToggleLabel}
+            title={themeToggleLabel}
+            onClick={toggleTheme}
+          >
+            <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
+          </button>
+
+          <div className="nav__auth">
+            {user ? (
+              <>
+                <Link
+                  className="nav__account-link"
+                  to={user.role === "user" ? "/app/waitlists" : "/admin"}
+                  onClick={closeMenu}
+                >
+                  {user.role === "user" ? "حساب من" : "پنل عملیات"}
+                </Link>
+                <button
+                  className="nav__logout-button"
+                  type="button"
+                  onClick={signOutAndClose}
+                >
+                  خروج
+                </button>
+              </>
+            ) : (
+              <Link
+                className="button nav__login-button"
+                to="/auth/phone"
+                onClick={closeMenu}
+              >
+                ورود و شروع
+              </Link>
+            )}
+          </div>
         </nav>
 
         <div className="header__actions">
           <button
             className="theme-toggle"
             type="button"
-            aria-label={
-              theme === "light" ? "فعال کردن حالت تیره" : "فعال کردن حالت روشن"
-            }
-            title={
-              theme === "light" ? "فعال کردن حالت تیره" : "فعال کردن حالت روشن"
-            }
+            aria-label={themeToggleLabel}
+            title={themeToggleLabel}
             onClick={toggleTheme}
           >
             <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>

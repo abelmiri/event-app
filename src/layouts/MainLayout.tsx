@@ -1,11 +1,14 @@
 import { Link, Outlet } from "react-router-dom"
 import { Header } from "../components/Header"
+import { usePageMotion } from "../hooks/usePageMotion"
 
 export function MainLayout() {
+  const scope = usePageMotion()
+
   return (
     <>
       <Header />
-      <main>
+      <main ref={scope}>
         <Outlet />
       </main>
       <footer className="footer">
