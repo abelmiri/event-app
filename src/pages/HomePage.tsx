@@ -60,10 +60,15 @@ export function HomePage() {
     categoriesReady && activitiesReady && zonesReady
   )
   const heroVisual = getActivityVisual("catan")
+  const heroBackVisual = getActivityVisual("chess")
 
   return (
     <div ref={pageRef}>
       <section className="hero">
+        <div className="hero__field" aria-hidden="true">
+          <span className="hero__blob hero__blob--a" />
+          <span className="hero__blob hero__blob--b" />
+        </div>
         <div className="container hero__layout">
           <div className="hero__content hero__copy" data-motion>
             <p className="eyebrow">
@@ -92,53 +97,78 @@ export function HomePage() {
               <span>ورود رایگان به صف</span>
               <span>موقعیت دقیق محفوظ</span>
             </div>
+            <div className="hero__stats">
+              <div>
+                <strong>{activities.length.toLocaleString("fa-IR")}+</strong>
+                <span>فعالیت آماده</span>
+              </div>
+              <div>
+                <strong>{zones.length.toLocaleString("fa-IR")}</strong>
+                <span>محدوده فعال</span>
+              </div>
+              <div>
+                <strong>۰ تومان</strong>
+                <span>هزینه ورود به صف</span>
+              </div>
+            </div>
           </div>
 
           <div className="hero__visual" data-motion aria-hidden="true">
-            <div className="hero__orbit">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className="hero__visual-core">
-              {heroVisual ? (
-                <img
-                  src={heroVisual.imageSrc}
-                  alt=""
-                  fetchPriority="high"
-                  style={{ objectPosition: heroVisual.objectPosition }}
-                />
-              ) : null}
-              <span className="hero__visual-shade" />
-              <div>
-                <small>از یک علاقه</small>
-                <strong>بازی گروهی</strong>
-                <span>تا یک تجربه واقعی</span>
+            <div className="hero__stack">
+              <span className="hero__card hero__card--back" />
+              <div className="hero__card hero__card--mid">
+                {heroBackVisual ? (
+                  <img
+                    src={heroBackVisual.imageSrc}
+                    alt=""
+                    style={{ objectPosition: heroBackVisual.objectPosition }}
+                  />
+                ) : null}
               </div>
-            </div>
-            <div className="hero__signal hero__signal--activity">
-              <span>🎲</span>
-              <div>
-                <small>فعالیت</small>
-                <strong>Catan</strong>
+              <div className="hero__card hero__card--main">
+                {heroVisual ? (
+                  <img
+                    src={heroVisual.imageSrc}
+                    alt=""
+                    fetchPriority="high"
+                    style={{ objectPosition: heroVisual.objectPosition }}
+                  />
+                ) : null}
+                <span className="hero__card-shade" />
+                <div className="hero__card-caption">
+                  <small>از یک علاقه</small>
+                  <strong>بازی گروهی</strong>
+                  <span>تا یک تجربه واقعی</span>
+                </div>
               </div>
-            </div>
-            <div className="hero__signal hero__signal--zone">
-              <span>⌖</span>
-              <div>
-                <small>محدوده</small>
-                <strong>غرب تهران</strong>
+              <div className="hero__pill hero__pill--activity">
+                <span>🎲</span>
+                <div>
+                  <small>فعالیت</small>
+                  <strong>Catan</strong>
+                </div>
               </div>
-            </div>
-            <div className="hero__signal hero__signal--status">
-              <i />
-              <div>
-                <small>وضعیت تقاضا</small>
-                <strong>نزدیک هماهنگی</strong>
+              <div className="hero__pill hero__pill--zone">
+                <span>⌖</span>
+                <div>
+                  <small>محدوده</small>
+                  <strong>غرب تهران</strong>
+                </div>
+              </div>
+              <div className="hero__pill hero__pill--status">
+                <i />
+                <div>
+                  <small>وضعیت تقاضا</small>
+                  <strong>نزدیک هماهنگی</strong>
+                </div>
               </div>
             </div>
           </div>
         </div>
+        <a className="hero__scroll-cue" href="#how-it-works" data-motion>
+          <span>پیمایش کن</span>
+          <i aria-hidden="true" />
+        </a>
       </section>
 
       <section

@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form"
 import { Link, Navigate, useNavigate } from "react-router-dom"
 import { z } from "zod"
 import { useAuth } from "../../hooks/useAuth"
+import { usePageMotion } from "../../hooks/usePageMotion"
 
 const schema = z.object({
   phone: z.string().regex(/^09\d{9}$/, "شماره را مانند 09123456789 وارد کن."),
@@ -21,6 +22,7 @@ export function PhoneAuthPage() {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({ resolver: zodResolver(schema) })
+  const scope = usePageMotion()
 
   if (user) {
     return (
@@ -56,7 +58,7 @@ export function PhoneAuthPage() {
 
   return (
     <section className="auth-page">
-      <div className="auth-card">
+      <div className="auth-card" ref={scope}>
         <Link className="brand" to="/">
           هم‌رویداد
         </Link>

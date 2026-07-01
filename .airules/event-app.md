@@ -89,6 +89,34 @@ the code clearer.
 - Keep global element rules and shared layout styles in `globals.scss`;
   component-specific styles should move beside the component when styles grow.
 - User-facing text should be natural Persian. Keep code identifiers in English.
+- The theme toggle and login/account/logout controls are rendered twice in
+  `Header.tsx`: once for `.header__actions` (desktop) and once inside `.nav`
+  (the mobile sheet, since `.header__actions` hides below the mobile
+  breakpoint). Keep both instances in sync when that UI changes.
+
+## Motion (GSAP)
+
+- GSAP (`gsap`, `@gsap/react`, `ScrollTrigger`) is the motion library. Do not
+  add scroll listeners, IntersectionObservers, or another animation library
+  by hand; extend the existing hooks instead.
+- `src/hooks/usePageMotion.ts` gives every route a generic entrance/scroll
+  reveal for free; it is wired into `MainLayout`, `DashboardLayout`, and
+  `AdminLayout` around their `<Outlet />`, plus called directly on the
+  standalone auth pages. New pages need no motion code of their own.
+- `src/hooks/useHomePageMotion.ts` owns the bespoke hero and section motion
+  for `HomePage`. A page opts out of the generic reveal by using its
+  `data-motion` / `data-reveal-section` / `data-reveal-heading` /
+  `data-reveal-item` attributes — `usePageMotion` detects those and steps
+  aside. Only give a page its own hook when it needs choreography beyond a
+  generic reveal (like the hero).
+- Gate any continuous, scrubbed, or pointer-driven effect (parallax, idle
+  float, drifting blobs, tilt-on-mousemove) behind the `desktop` condition
+  in `gsap.matchMedia()`. Mobile should only ever get a single lightweight
+  entrance fade — never a running/looping animation — to avoid jank on
+  low-power devices.
+- Always gate on `prefers-reduced-motion` via `gsap.matchMedia()` and clear
+  props (`gsap.set(target, { clearProps: "all" })`) when motion is not
+  allowed, matching the existing hooks.
 
 ## Data and features
 
